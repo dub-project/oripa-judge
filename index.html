@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ORIPA 収支ジャッジ by 零 / ZERO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@500;700&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; overflow-x: hidden; }
+body {
+  font-family: 'Noto Sans JP', 'Oswald', sans-serif;
+  font-weight: 500;
+  color: #e8e8e8;
+  background: #0a0a0a;
+  background-image:
+    radial-gradient(circle at 20% 10%, rgba(204,0,0,0.15) 0%, transparent 40%),
+    radial-gradient(circle at 80% 90%, rgba(120,120,120,0.12) 0%, transparent 50%),
+    linear-gradient(180deg, #1a1a1a 0%, #050505 100%);
+  min-height: 100vh;
+  -webkit-text-size-adjust: 100%;
+  padding-bottom: 60px;
+}
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #111; }
+::-webkit-scrollbar-thumb { background: linear-gradient(180deg,#666,#222); border-radius: 4px; }
+
+/* ============== ヘッダー ============== */
+header {
+  position: relative;
+  padding: 24px 16px 18px;
+  text-align: center;
+  background: linear-gradient(180deg, #1f1f1f 0%, #0a0a0a 100%);
+  border-bottom: 2px solid #c00;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.7), inset 0 -1px 0 rgba(255,255,255,0.05);
+}
+header::after {
+  content: '';
+  position: absolute; left: 0; right: 0; bottom: -6px; height: 4px;
+  background: linear-gradient(90deg, transparent, #c00 20%, #fff 50%, #c00 80%, transparent);
+  filter: blur(1px); opacity: 0.7;
+}
+.logo-wrap { display: inline-flex; align-items: center; gap: 14px; }
+.logo-zero {
+  font-family: 'Noto Sans JP', sans-serif;
+  font-weight: 900; font-size: 56px; line-height: 1; color: #f4f4f4;
+  text-shadow: 0 0 1px #fff, 0 2px 0 #888, 0 4px 0 #444, 0 6px 12px rgba(0,0,0,0.8), 0 0 24px rgba(204,0,0,0.4);
+  letter-spacing: 2px;
+}
+.logo-side { text-align: left; font-family: 'Bebas Neue', sans-serif; line-height: 1; }
+.logo-side .en { font-size: 32px; color: #ccc; letter-spacing: 4px; text-shadow: 0 2px 4px rgba(0,0,0,0.8); }
+.logo-side .tag { font-size: 12px; color: #c00; letter-spacing: 3px; margin-top: 4px; font-family: 'Oswald', sans-serif; font-weight: 700; }
+.title-main {
+  margin-top: 14px;
+  font-family: 'Oswald', 'Noto Sans JP', sans-serif;
+  font-weight: 700; font-size: 20px; letter-spacing: 2px;
+  background: linear-gradient(180deg, #fff 0%, #999 60%, #555 100%);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
+.title-sub { margin-top: 4px; font-size: 11px; color: #888; letter-spacing: 4px; text-transform: uppercase; }
+
+main { max-width: 880px; margin: 0 auto; padding: 20px 14px; }
+
+section {
+  background: linear-gradient(180deg, #1c1c1c 0%, #111 100%);
+  border: 1px solid #333;
+  border-radius: 10px;
+  padding: 18px 16px;
+  margin-bottom: 18px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.05);
+}
+section h2 {
+  font-family: 'Oswald', 'Noto Sans JP', sans-serif;
+  font-weight: 700; font-size: 18px; color: #f0f0f0;
+  letter-spacing: 2px; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px solid #333;
+}
+section h2::before { content: '■'; color: #c00; margin-right: 8px; text-shadow: 0 0 8px rgba(204,0,0,0.6); }
+
+.field { margin-bottom: 14px; }
+.field label { display: block; font-size: 12px; color: #aaa; font-weight: 700; letter-spacing: 1px; margin-bottom: 6px; text-transform: uppercase; }
+.field label small { color: #666; font-weight: 400; letter-spacing: 0; text-transform: none; }
+.field input[type="text"],
+.field input[type="number"],
+.field select {
+  width: 100%; padding: 12px 12px; font-size: 16px; font-family: inherit;
+  color: #f0f0f0;
+  background: linear-gradient(180deg, #0c0c0c 0%, #1a1a1a 100%);
+  border: 1px solid #444; border-radius: 6px;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.6), 0 1px 0 rgba(255,255,255,0.04);
+  outline: none;
+}
+.field input:focus, .field select:focus { border-color: #c00; box-shadow: inset 0 2px 4px rgba(0,0,0,0.6), 0 0 0 2px rgba(204,0,0,0.3); }
+.field select {
+  appearance: none; -webkit-appearance: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path fill='%23ccc' d='M6 8L0 0h12z'/></svg>");
+  background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px;
+}
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 480px) { .field-row { grid-template-columns: 1fr; } }
+
+.gacha-grid { display: grid; grid-template-columns: 1fr auto 1fr auto; gap: 8px; align-items: center; margin-top: 8px; }
+.gacha-grid input { width: 100%; padding: 10px; font-size: 14px; background: #0a0a0a; border: 1px solid #444; color: #f0f0f0; border-radius: 4px; }
+.gacha-grid .sep { color: #888; font-size: 13px; }
+
+/* ============== 当選品リスト ============== */
+.item-list { display: flex; flex-direction: column; gap: 12px; }
+.item-row {
+  background: linear-gradient(180deg, #161616 0%, #0d0d0d 100%);
+  border: 1px solid #333;
+  border-left: 3px solid #c00;
+  border-radius: 6px;
+  padding: 12px;
+  position: relative;
+}
+.item-row .row-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px dotted #333;
+}
+.item-row .row-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 16px; color: #c00; letter-spacing: 1px;
+}
+.item-row .del-btn {
+  background: transparent; color: #888; border: 1px solid #444;
+  border-radius: 3px; width: 26px; height: 26px; cursor: pointer; font-size: 14px;
+}
+.item-row .del-btn:hover { color: #f44; border-color: #c00; }
+
+.item-row .grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 0.7fr 1fr;
+  gap: 8px;
+  align-items: end;
+}
+@media (max-width: 600px) {
+  .item-row .grid { grid-template-columns: 1fr 1fr; }
+}
+.item-row label { font-size: 10px; color: #999; letter-spacing: 1px; display: block; margin-bottom: 4px; text-transform: uppercase; }
+.item-row input, .item-row select {
+  width: 100%; padding: 8px; font-size: 14px;
+  background: #0a0a0a; border: 1px solid #444; color: #f0f0f0; border-radius: 4px;
+  font-family: inherit;
+}
+.item-row input:focus, .item-row select:focus { outline: none; border-color: #c00; }
+
+.search-btns { margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap; }
+.search-btn {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 5px 10px; font-size: 11px; letter-spacing: 1px;
+  background: linear-gradient(180deg, #1a2a3a 0%, #0a1525 100%);
+  border: 1px solid #2a5a8a; color: #88ccff;
+  border-radius: 3px; cursor: pointer; text-decoration: none;
+  font-family: inherit; font-weight: 600;
+}
+.search-btn:hover { background: linear-gradient(180deg, #2a4a6a 0%, #1a2535 100%); color: #fff; }
+.search-btn.disabled { opacity: 0.3; pointer-events: none; }
+.search-btn .icon { font-size: 13px; }
+
+/* ============== ボタン ============== */
+.btn {
+  display: inline-block;
+  padding: 14px 22px;
+  font-family: 'Oswald', 'Noto Sans JP', sans-serif;
+  font-weight: 700; font-size: 15px; letter-spacing: 2px; color: #fff;
+  background: linear-gradient(180deg, #2a2a2a 0%, #0a0a0a 100%);
+  border: 1px solid #555; border-radius: 6px; cursor: pointer; text-transform: uppercase;
+  box-shadow: 0 4px 0 #000, inset 0 1px 0 rgba(255,255,255,0.1);
+  user-select: none; -webkit-tap-highlight-color: transparent;
+}
+.btn:hover { background: linear-gradient(180deg, #3a3a3a 0%, #1a1a1a 100%); }
+.btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #000, inset 0 1px 0 rgba(255,255,255,0.05); }
+.btn-primary { background: linear-gradient(180deg, #d00 0%, #800 100%); border-color: #f44;
+  box-shadow: 0 4px 0 #400, inset 0 1px 0 rgba(255,255,255,0.2), 0 0 20px rgba(204,0,0,0.4); }
+.btn-primary:hover { background: linear-gradient(180deg, #e00 0%, #900 100%); }
+.btn-primary:active { box-shadow: 0 1px 0 #400, inset 0 1px 0 rgba(255,255,255,0.1); }
+.btn-add { background: linear-gradient(180deg, #2a4a2a 0%, #0a2a0a 100%); border-color: #4a7a4a; font-size: 13px; padding: 10px 16px;
+  box-shadow: 0 3px 0 #002000, inset 0 1px 0 rgba(255,255,255,0.1); }
+.btn-add:hover { background: linear-gradient(180deg, #3a5a3a 0%, #1a3a1a 100%); }
+.btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+
+/* ============== 結果セクション ============== */
+#results-section { display: none; }
+.headline {
+  text-align: center;
+  padding: 16px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  position: relative;
+}
+.headline.profit {
+  background: linear-gradient(180deg, #0a3a1a 0%, #052010 100%);
+  border: 2px solid #4a7a4a;
+  box-shadow: 0 0 24px rgba(102,255,153,0.3), inset 0 1px 0 rgba(255,255,255,0.1);
+}
+.headline.loss {
+  background: linear-gradient(180deg, #3a0a0a 0%, #200505 100%);
+  border: 2px solid #c00;
+  box-shadow: 0 0 24px rgba(204,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.1);
+}
+.headline .verdict {
+  font-family: 'Oswald', 'Noto Sans JP', sans-serif;
+  font-weight: 700; font-size: 16px; letter-spacing: 3px;
+  margin-bottom: 8px; text-transform: uppercase;
+}
+.headline.profit .verdict { color: #aaffaa; }
+.headline.loss .verdict { color: #ffaaaa; }
+.headline .pl-amount {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 56px; line-height: 1; letter-spacing: 2px;
+}
+.headline.profit .pl-amount { color: #66ff99; text-shadow: 0 0 24px rgba(102,255,153,0.5); }
+.headline.loss .pl-amount { color: #ff6666; text-shadow: 0 0 24px rgba(255,102,102,0.5); }
+.headline .pl-rate {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 28px; margin-top: 4px; letter-spacing: 2px;
+}
+.headline.profit .pl-rate { color: #aaffaa; }
+.headline.loss .pl-rate { color: #ffaaaa; }
+.headline .pl-sub { font-size: 11px; color: #ccc; margin-top: 8px; letter-spacing: 2px; }
+
+.breakdown {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+  margin-bottom: 16px;
+}
+@media (max-width: 540px) { .breakdown { grid-template-columns: 1fr; } }
+.bd-cell {
+  background: rgba(0,0,0,0.4); border: 1px solid #333; border-radius: 4px;
+  padding: 10px; text-align: center;
+}
+.bd-cell .bd-label { font-size: 10px; color: #888; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; }
+.bd-cell .bd-value { font-family: 'Bebas Neue', sans-serif; font-size: 22px; color: #fff; letter-spacing: 1px; }
+
+.judge-list { display: flex; flex-direction: column; gap: 8px; }
+.judge-card {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  gap: 10px; align-items: center;
+  background: linear-gradient(180deg, #1a1a1a 0%, #0a0a0a 100%);
+  border: 1px solid #333;
+  border-left: 3px solid #555;
+  border-radius: 6px;
+  padding: 10px 12px;
+}
+.judge-card.sell { border-left-color: #66cc66; }
+.judge-card.point { border-left-color: #cc8800; }
+.judge-card .verdict-badge {
+  font-family: 'Oswald', sans-serif; font-weight: 700;
+  font-size: 11px; letter-spacing: 1px;
+  padding: 4px 8px; border-radius: 3px; white-space: nowrap;
+}
+.judge-card.sell .verdict-badge { background: #2a5a2a; color: #aaffaa; border: 1px solid #4a7a4a; }
+.judge-card.point .verdict-badge { background: #5a3a00; color: #ffcc66; border: 1px solid #7a5a20; }
+.judge-card .item-info { min-width: 0; }
+.judge-card .item-info .name { font-size: 13px; color: #fff; font-weight: 700; word-break: break-word; }
+.judge-card .item-info .calc { font-size: 10px; color: #888; margin-top: 2px; }
+.judge-card .qty { font-family: 'Bebas Neue', sans-serif; font-size: 16px; color: #ccc; letter-spacing: 1px; }
+.judge-card .gain { font-family: 'Bebas Neue', sans-serif; font-size: 18px; letter-spacing: 1px; color: #fff; white-space: nowrap; }
+.judge-card.sell .gain { color: #66ff99; }
+.judge-card.point .gain { color: #ffcc66; }
+
+.share-area {
+  margin-top: 16px; padding: 12px;
+  background: #0a0a0a; border: 1px solid #333; border-radius: 6px;
+  display: flex; gap: 8px; flex-wrap: wrap;
+}
+.share-area .share-btn {
+  flex: 1; min-width: 140px;
+  padding: 10px; font-size: 12px; letter-spacing: 1px; font-weight: 700;
+  background: linear-gradient(180deg, #1a3a5a 0%, #0a1525 100%);
+  color: #aaccff; border: 1px solid #2a5a8a; border-radius: 4px; cursor: pointer;
+  font-family: inherit;
+}
+.share-area .share-btn:hover { background: linear-gradient(180deg, #2a4a6a 0%, #1a2535 100%); color: #fff; }
+.share-area .save-history-btn {
+  background: linear-gradient(180deg, #c00 0%, #800 100%);
+  color: #fff; border-color: #f44;
+}
+.share-area .save-history-btn:hover { background: linear-gradient(180deg, #e00 0%, #900 100%); }
+.share-area .x-share-btn {
+  background: linear-gradient(180deg, #1a1a1a 0%, #000 100%);
+  color: #fff; border-color: #444;
+  font-size: 13px;
+}
+.share-area .x-share-btn:hover { background: linear-gradient(180deg, #2a2a2a 0%, #0a0a0a 100%); border-color: #888; color: #fff; }
+
+/* ============== 履歴 ============== */
+.history-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 16px; }
+@media (max-width: 540px) { .history-stats { grid-template-columns: repeat(2, 1fr); } }
+.stat-box {
+  background: linear-gradient(180deg, #1a1a1a 0%, #0a0a0a 100%);
+  border: 1px solid #333; border-left: 3px solid #c00;
+  border-radius: 6px; padding: 12px; text-align: center;
+}
+.stat-box .label { font-size: 10px; color: #888; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 4px; }
+.stat-box .value { font-family: 'Bebas Neue', sans-serif; font-size: 22px; color: #fff; letter-spacing: 1px; }
+.stat-box.good { border-left-color: #66cc66; }
+.stat-box.good .value { color: #66ff99; }
+.stat-box.bad  { border-left-color: #cc6666; }
+.stat-box.bad  .value { color: #ff6666; }
+
+.chart-wrap { background: #0a0a0a; border: 1px solid #333; border-radius: 6px; padding: 12px; margin-bottom: 16px; height: 220px; position: relative; }
+
+.history-list { display: flex; flex-direction: column; gap: 8px; max-height: 360px; overflow-y: auto; }
+.history-item {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 10px; align-items: center;
+  background: #111; border: 1px solid #2a2a2a; border-left: 2px solid #555;
+  border-radius: 4px; padding: 8px 10px; font-size: 13px;
+}
+.history-item.profit { border-left-color: #66cc66; }
+.history-item.loss   { border-left-color: #cc6666; }
+.history-item .meta { color: #888; font-size: 10px; letter-spacing: 1px; }
+.history-item .name { color: #f0f0f0; font-weight: 700; }
+.history-item .info { font-size: 10px; color: #aaa; margin-top: 2px; }
+.history-item .pl   { font-family: 'Bebas Neue', sans-serif; font-size: 18px; letter-spacing: 1px; }
+.history-item.profit .pl { color: #66ff99; }
+.history-item.loss .pl   { color: #ff6666; }
+.history-item .del-x {
+  background: transparent; color: #888; border: 1px solid #444;
+  border-radius: 3px; width: 26px; height: 26px; cursor: pointer; font-size: 14px;
+}
+.history-item .del-x:hover { color: #f44; border-color: #c00; }
+
+.data-mgmt { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.data-mgmt .btn { font-size: 11px; padding: 8px 12px; letter-spacing: 1px; }
+
+#toast {
+  position: fixed; bottom: 24px; left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: linear-gradient(180deg, #1a1a1a 0%, #0a0a0a 100%);
+  border: 1px solid #c00; color: #fff;
+  padding: 12px 20px; border-radius: 6px; font-size: 13px; letter-spacing: 1px;
+  z-index: 9999; opacity: 0; transition: all 0.3s;
+  box-shadow: 0 4px 16px rgba(204,0,0,0.4); pointer-events: none;
+  max-width: 80%; text-align: center;
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+footer { text-align: center; padding: 24px 16px; color: #555; font-size: 11px; letter-spacing: 3px; border-top: 1px solid #222; margin-top: 30px; font-family: 'Oswald', sans-serif; }
+footer .zero-mark { display: inline-block; font-family: 'Noto Sans JP', sans-serif; font-weight: 900; color: #888; font-size: 14px; margin: 0 4px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-wrap">
+    <div class="logo-zero">零</div>
+    <div class="logo-side">
+      <div class="en">ZERO</div>
+      <div class="tag">ORIPA JUDGE</div>
+    </div>
+  </div>
+  <div class="title-main">ORIPA 収支ジャッジ</div>
+  <div class="title-sub">by 零 / ZERO &nbsp;・&nbsp; v3</div>
+</header>
+
+<main>
+
+  <!-- ============== 入力 ============== -->
+  <section id="input-section">
+    <h2>セッション入力</h2>
+
+    <div class="field">
+      <label>オリパ名 / サイト名 <small>(任意)</small></label>
+      <input type="text" id="oripa-name" value="日本トレカセンター" placeholder="例:日本トレカセンター">
+    </div>
+
+    <div class="field">
+      <label>投資額(円)</label>
+      <input type="number" id="invested" placeholder="例:30000" min="0" inputmode="numeric">
+      <div class="gacha-grid">
+        <input type="number" id="gacha-unit" value="58" min="0" inputmode="numeric" placeholder="単価(P)">
+        <span class="sep">P ×</span>
+        <input type="number" id="gacha-count" min="0" inputmode="numeric" placeholder="回数">
+        <span class="sep">回 → 自動</span>
+      </div>
+    </div>
+
+    <h2 style="margin-top:20px;">当選品リスト</h2>
+    <p style="font-size:11px; color:#888; margin-bottom:10px;">買取相場は1個あたりの金額。複数同じ品が当たった場合は個数で指定。</p>
+    <div class="item-list" id="item-list"></div>
+    <button class="btn btn-add" id="add-item-btn" style="margin-top:10px;">+ 当選品を追加</button>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" id="judge-btn">⚡ 収支ジャッジ</button>
+      <button class="btn" id="reset-btn">リセット</button>
+    </div>
+  </section>
+
+  <!-- ============== 結果 ============== -->
+  <section id="results-section">
+    <h2>判定結果</h2>
+    <div class="headline" id="headline"></div>
+    <div class="breakdown" id="breakdown"></div>
+
+    <h2 style="margin-top:8px;">品別判定</h2>
+    <div class="judge-list" id="judge-list"></div>
+
+    <div class="share-area">
+      <button class="share-btn x-share-btn" id="x-btn">𝕏 Xでシェア</button>
+      <button class="share-btn" id="copy-btn">📋 コピー</button>
+      <button class="share-btn" id="share-btn">📤 その他</button>
+      <button class="share-btn save-history-btn" id="save-history-btn">💾 履歴に保存</button>
+    </div>
+  </section>
+
+  <!-- ============== 履歴 ============== -->
+  <section id="history-section">
+    <h2>累計 / 履歴</h2>
+
+    <div class="history-stats">
+      <div class="stat-box">
+        <div class="label">累計投資</div>
+        <div class="value" id="stat-invested">¥0</div>
+      </div>
+      <div class="stat-box">
+        <div class="label">累計獲得</div>
+        <div class="value" id="stat-gained">¥0</div>
+      </div>
+      <div class="stat-box" id="stat-pl-box">
+        <div class="label">累計収支</div>
+        <div class="value" id="stat-pl">¥0</div>
+      </div>
+      <div class="stat-box">
+        <div class="label">勝率</div>
+        <div class="value" id="stat-winrate">-</div>
+      </div>
+    </div>
+
+    <div class="chart-wrap">
+      <canvas id="month-chart"></canvas>
+    </div>
+
+    <div class="history-list" id="history-list">
+      <div style="color:#666; text-align:center; padding:20px; font-size:12px;">履歴はまだありません</div>
+    </div>
+
+    <div class="data-mgmt">
+      <button class="btn" id="export-btn">JSONエクスポート</button>
+      <button class="btn" id="import-btn">JSONインポート</button>
+      <input type="file" id="import-file" accept="application/json" style="display:none">
+      <button class="btn" id="clear-btn" style="margin-left:auto; background:linear-gradient(180deg,#440000 0%, #220000 100%); border-color:#700;">全削除</button>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  © <span class="zero-mark">零</span> / ZERO &nbsp;・&nbsp; ORIPA JUDGE TOOL
+</footer>
+
+<div id="toast"></div>
+
+<script>
+/* =====================================================
+   ORIPA 収支ジャッジ v3 — セッション収支ツール
+   by 零 / ZERO
+   ===================================================== */
+
+const STORAGE_KEY = 'zero_oripa_session_v3';
+const GACHA_UNIT_KEY = 'zero_oripa_gacha_unit';
+
+const ITEM_TYPE_LABELS = {
+  'PSA10': 'PSA10',
+  'BOX':   'BOX',
+  'PROMO': 'プロモ',
+  'OTHER': 'その他'
+};
+
+const $ = (id) => document.getElementById(id);
+const fmtYen = (n) => '¥' + Math.round(n).toLocaleString('ja-JP');
+const escapeHtml = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+const itemListEl     = $('item-list');
+const investedEl     = $('invested');
+const gachaUnitEl    = $('gacha-unit');
+const gachaCountEl   = $('gacha-count');
+const resultsSection = $('results-section');
+const headlineEl     = $('headline');
+const breakdownEl    = $('breakdown');
+const judgeListEl    = $('judge-list');
+const historyListEl  = $('history-list');
+const toastEl        = $('toast');
+
+let monthChart = null;
+let lastJudge = null;
+let investedManuallyEdited = false;
+
+const showToast = (msg) => {
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(toastEl._t);
+  toastEl._t = setTimeout(() => toastEl.classList.remove('show'), 2200);
+};
+
+// ---------- 検索URL ----------
+// スニダン:直接検索は精度が低いので Google site search 経由(snkrdunk.com 内のページを正確に検索)
+function snidanURL(q) { return 'https://www.google.com/search?q=' + encodeURIComponent('site:snkrdunk.com ' + q); }
+// メルカリ:トレーディングカードカテゴリ(1310)に絞り込み
+function mercariURL(q) { return 'https://jp.mercari.com/search?keyword=' + encodeURIComponent(q) + '&category_id=1310'; }
+function googleURL(q) { return 'https://www.google.com/search?q=' + encodeURIComponent(q + ' 買取相場'); }
+
+// ---------- 当選品行を生成 ----------
+function renderItem(it = {}) {
+  const idx = itemListEl.children.length + 1;
+  const wrap = document.createElement('div');
+  wrap.className = 'item-row';
+  wrap.innerHTML = `
+    <div class="row-header">
+      <span class="row-num">No.${idx}</span>
+      <button class="del-btn" title="削除">×</button>
+    </div>
+    <div class="grid">
+      <div>
+        <label>品名</label>
+        <input type="text" class="it-name" value="${escapeHtml(it.name ?? '')}" placeholder="例:ニンジャスピナーBOX">
+      </div>
+      <div>
+        <label>種別</label>
+        <select class="it-type">
+          <option value="PSA10">PSA10</option>
+          <option value="BOX">BOX</option>
+          <option value="PROMO">プロモ</option>
+          <option value="OTHER">その他</option>
+        </select>
+      </div>
+      <div>
+        <label>個数</label>
+        <input type="number" class="it-qty" value="${it.quantity ?? 1}" min="1" inputmode="numeric">
+      </div>
+      <div>
+        <label>買取相場/個(円)</label>
+        <input type="number" class="it-price" value="${it.buyPrice ?? ''}" placeholder="例:12000" min="0" inputmode="numeric">
+      </div>
+    </div>
+    <div class="search-btns">
+      <a class="search-btn it-snidan disabled" target="_blank" rel="noopener"><span class="icon">🔍</span>スニダン</a>
+      <a class="search-btn it-mercari disabled" target="_blank" rel="noopener"><span class="icon">🔍</span>メルカリ</a>
+      <a class="search-btn it-google disabled" target="_blank" rel="noopener"><span class="icon">🔍</span>Google相場</a>
+    </div>
+  `;
+  if (it.type) wrap.querySelector('.it-type').value = it.type;
+
+  const nameInput = wrap.querySelector('.it-name');
+  const snidanLink = wrap.querySelector('.it-snidan');
+  const mercariLink = wrap.querySelector('.it-mercari');
+  const googleLink = wrap.querySelector('.it-google');
+  const updateLinks = () => {
+    const q = nameInput.value.trim();
+    if (q) {
+      snidanLink.href = snidanURL(q); snidanLink.classList.remove('disabled');
+      mercariLink.href = mercariURL(q); mercariLink.classList.remove('disabled');
+      googleLink.href = googleURL(q); googleLink.classList.remove('disabled');
+    } else {
+      snidanLink.classList.add('disabled');
+      mercariLink.classList.add('disabled');
+      googleLink.classList.add('disabled');
+    }
+  };
+  nameInput.addEventListener('input', updateLinks);
+  updateLinks();
+
+  wrap.querySelector('.del-btn').addEventListener('click', () => {
+    wrap.remove();
+    renumberItems();
+  });
+  itemListEl.appendChild(wrap);
+}
+
+function renumberItems() {
+  Array.from(itemListEl.children).forEach((el, i) => {
+    el.querySelector('.row-num').textContent = `No.${i + 1}`;
+  });
+}
+
+// ---------- ガチャ → 投資額自動 ----------
+const savedUnit = localStorage.getItem(GACHA_UNIT_KEY);
+if (savedUnit) gachaUnitEl.value = savedUnit;
+
+function recalcInvested() {
+  const unit = parseFloat(gachaUnitEl.value) || 0;
+  const count = parseFloat(gachaCountEl.value) || 0;
+  if (unit > 0 && count > 0) {
+    investedEl.value = Math.round(unit * count);
+    investedManuallyEdited = false;
+  }
+}
+gachaUnitEl.addEventListener('input', () => {
+  localStorage.setItem(GACHA_UNIT_KEY, gachaUnitEl.value);
+  if (!investedManuallyEdited) recalcInvested();
+});
+gachaCountEl.addEventListener('input', () => {
+  if (!investedManuallyEdited) recalcInvested();
+});
+investedEl.addEventListener('input', () => { investedManuallyEdited = true; });
+
+// ---------- 追加・リセット ----------
+$('add-item-btn').addEventListener('click', () => renderItem({}));
+
+$('reset-btn').addEventListener('click', () => {
+  $('oripa-name').value = '日本トレカセンター';
+  investedEl.value = '';
+  gachaCountEl.value = '';
+  investedManuallyEdited = false;
+  itemListEl.innerHTML = '';
+  renderItem({});
+  resultsSection.style.display = 'none';
+  lastJudge = null;
+});
+
+// ---------- ジャッジ ----------
+$('judge-btn').addEventListener('click', () => {
+  const oripaName = $('oripa-name').value.trim() || '(無名オリパ)';
+  const invested = parseFloat(investedEl.value) || 0;
+
+  if (invested <= 0) { showToast('投資額を入力してください'); return; }
+
+  // 当選品収集
+  const items = [];
+  itemListEl.querySelectorAll('.item-row').forEach((el) => {
+    const name = el.querySelector('.it-name').value.trim();
+    const type = el.querySelector('.it-type').value;
+    const quantity = parseInt(el.querySelector('.it-qty').value, 10) || 0;
+    const buyPrice = parseFloat(el.querySelector('.it-price').value) || 0;
+    if (name && quantity > 0 && buyPrice > 0) {
+      items.push({ name, type, quantity, buyPrice });
+    }
+  });
+
+  if (items.length === 0) {
+    showToast('当選品を1つ以上入力してください');
+    return;
+  }
+
+  // 集計
+  const totalQty = items.reduce((s, it) => s + it.quantity, 0);
+  const totalGain = items.reduce((s, it) => s + it.buyPrice * it.quantity, 0);
+  const unitInvest = invested / totalQty; // 1個あたりの投資単価
+  const pl = totalGain - invested;
+  const plRate = invested > 0 ? (pl / invested * 100) : 0;
+
+  // 品ごとの判定:1個の買取 ≥ 投資単価 → 発送推奨(利確)
+  const judged = items.map(it => {
+    const action = it.buyPrice >= unitInvest ? 'sell' : 'point';
+    const itemGain = it.buyPrice * it.quantity;
+    return { ...it, action, itemGain };
+  });
+  const sellCount = judged.filter(j => j.action === 'sell').reduce((s, j) => s + j.quantity, 0);
+  const pointCount = judged.filter(j => j.action === 'point').reduce((s, j) => s + j.quantity, 0);
+
+  lastJudge = {
+    id: uid(),
+    date: new Date().toISOString(),
+    oripaName, invested,
+    items: judged,
+    totalQty, totalGain, unitInvest,
+    pl, plRate,
+    sellCount, pointCount
+  };
+
+  renderResults(lastJudge);
+});
+
+// ---------- 結果レンダリング ----------
+function renderResults(r) {
+  resultsSection.style.display = 'block';
+
+  // ヘッドライン
+  const isProfit = r.pl >= 0;
+  headlineEl.className = 'headline ' + (isProfit ? 'profit' : 'loss');
+  const verdict = isProfit ? '🎉 PROFIT  /  プラス収支' : '💀 LOSS  /  マイナス収支';
+  const sign = isProfit ? '+' : '';
+  headlineEl.innerHTML = `
+    <div class="verdict">${verdict}</div>
+    <div class="pl-amount">${sign}${fmtYen(r.pl)}</div>
+    <div class="pl-rate">${sign}${r.plRate.toFixed(1)}%</div>
+    <div class="pl-sub">${escapeHtml(r.oripaName)} / 投資 ${fmtYen(r.invested)} → 獲得 ${fmtYen(r.totalGain)}</div>
+  `;
+
+  // 内訳
+  breakdownEl.innerHTML = `
+    <div class="bd-cell">
+      <div class="bd-label">当選数</div>
+      <div class="bd-value">${r.totalQty}個</div>
+    </div>
+    <div class="bd-cell">
+      <div class="bd-label">投資単価/個</div>
+      <div class="bd-value">${fmtYen(r.unitInvest)}</div>
+    </div>
+    <div class="bd-cell">
+      <div class="bd-label">発送/ポイント</div>
+      <div class="bd-value">${r.sellCount} / ${r.pointCount}</div>
+    </div>
+  `;
+
+  // 品別判定
+  judgeListEl.innerHTML = '';
+  r.items.forEach(it => {
+    const card = document.createElement('div');
+    card.className = 'judge-card ' + it.action;
+    const badge = it.action === 'sell'
+      ? '✅ 発送推奨'
+      : '📦 ポイント推奨';
+    const calcText = it.action === 'sell'
+      ? `買取 ${fmtYen(it.buyPrice)} ≥ 投資単価 ${fmtYen(r.unitInvest)} → 利確`
+      : `買取 ${fmtYen(it.buyPrice)} < 投資単価 ${fmtYen(r.unitInvest)} → 損切り回避`;
+    card.innerHTML = `
+      <span class="verdict-badge">${badge}</span>
+      <div class="item-info">
+        <div class="name">${escapeHtml(it.name)} <small style="color:#888;">[${ITEM_TYPE_LABELS[it.type]}]</small></div>
+        <div class="calc">${calcText}</div>
+      </div>
+      <div class="qty">×${it.quantity}</div>
+      <div class="gain">${fmtYen(it.itemGain)}</div>
+    `;
+    judgeListEl.appendChild(card);
+  });
+
+  resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ---------- シェア用テキスト ----------
+function buildShareText(r) {
+  const sign = r.pl >= 0 ? '+' : '';
+  const verdict = r.pl >= 0 ? '🎉 プラス収支' : '💀 マイナス収支';
+  return `${verdict} ${sign}${fmtYen(r.pl)} (${sign}${r.plRate.toFixed(1)}%)
+${r.oripaName}
+投資 ${fmtYen(r.invested)} → 獲得 ${fmtYen(r.totalGain)} (${r.totalQty}個)
+#ORIPA収支ジャッジ by 零ZERO`;
+}
+
+$('copy-btn').addEventListener('click', async () => {
+  if (!lastJudge) return;
+  const text = buildShareText(lastJudge);
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast('結果をコピーしました');
+  } catch (e) {
+    showToast('コピー失敗: ' + e.message);
+  }
+});
+
+$('x-btn').addEventListener('click', () => {
+  if (!lastJudge) return;
+  const text = buildShareText(lastJudge);
+  const url = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text);
+  window.open(url, '_blank', 'noopener,noreferrer');
+});
+
+$('share-btn').addEventListener('click', async () => {
+  if (!lastJudge) return;
+  const text = buildShareText(lastJudge);
+  if (navigator.share) {
+    try { await navigator.share({ text }); } catch (e) {}
+  } else {
+    try { await navigator.clipboard.writeText(text); showToast('シェア未対応:コピーしました'); }
+    catch (e) { showToast('シェア失敗'); }
+  }
+});
+
+$('save-history-btn').addEventListener('click', () => {
+  if (!lastJudge) return;
+  saveToHistory(lastJudge);
+});
+
+// ---------- 履歴 ----------
+function loadHistory() {
+  try {
+    const s = localStorage.getItem(STORAGE_KEY);
+    return s ? JSON.parse(s) : [];
+  } catch { return []; }
+}
+function saveHistoryList(list) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+}
+
+function saveToHistory(r) {
+  try {
+    const list = loadHistory();
+    const existIdx = list.findIndex(x => x.id === r.id);
+    if (existIdx >= 0) list[existIdx] = r;
+    else list.unshift(r);
+    saveHistoryList(list);
+    showToast('履歴に保存しました');
+    renderHistory();
+  } catch (e) {
+    if (e.name === 'QuotaExceededError' || /quota/i.test(e.message)) {
+      showToast('容量オーバー:古い履歴を削除してください');
+    } else {
+      showToast('保存失敗: ' + e.message);
+    }
+  }
+}
+
+function renderHistory() {
+  const list = loadHistory();
+  const totalInvested = list.reduce((s, r) => s + (r.invested || 0), 0);
+  const totalGained = list.reduce((s, r) => s + (r.totalGain || 0), 0);
+  const totalPl = totalGained - totalInvested;
+  const winCount = list.filter(r => (r.pl || 0) >= 0).length;
+  const winRate = list.length > 0 ? (winCount / list.length * 100) : 0;
+
+  $('stat-invested').textContent = fmtYen(totalInvested);
+  $('stat-gained').textContent = fmtYen(totalGained);
+  const plEl = $('stat-pl');
+  plEl.textContent = (totalPl >= 0 ? '+' : '') + fmtYen(totalPl);
+  const plBox = $('stat-pl-box');
+  plBox.classList.remove('good', 'bad');
+  if (totalInvested > 0) plBox.classList.add(totalPl >= 0 ? 'good' : 'bad');
+  $('stat-winrate').textContent = list.length > 0 ? winRate.toFixed(0) + '%' : '-';
+
+  if (list.length === 0) {
+    historyListEl.innerHTML = '<div style="color:#666; text-align:center; padding:20px; font-size:12px;">履歴はまだありません</div>';
+  } else {
+    historyListEl.innerHTML = '';
+    list.forEach((r) => {
+      const d = new Date(r.date);
+      const dateStr = `${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')}`;
+      const row = document.createElement('div');
+      row.className = 'history-item ' + ((r.pl || 0) >= 0 ? 'profit' : 'loss');
+      const sign = (r.pl || 0) >= 0 ? '+' : '';
+      row.innerHTML = `
+        <div>
+          <div class="meta">${dateStr}</div>
+          <div class="name">${escapeHtml(r.oripaName)}</div>
+          <div class="info">投 ${fmtYen(r.invested)} → 獲得 ${fmtYen(r.totalGain)} (${r.totalQty}個)</div>
+        </div>
+        <div class="pl">${sign}${fmtYen(r.pl)}<br><small style="font-size:10px;letter-spacing:0;">${sign}${(r.plRate||0).toFixed(1)}%</small></div>
+        <button class="del-x" title="削除">×</button>
+      `;
+      row.querySelector('.del-x').addEventListener('click', () => {
+        if (confirm('この履歴を削除しますか?')) {
+          saveHistoryList(loadHistory().filter(x => x.id !== r.id));
+          renderHistory();
+        }
+      });
+      historyListEl.appendChild(row);
+    });
+  }
+
+  renderChart(list);
+}
+
+// ---------- グラフ:月別収支 ----------
+function renderChart(list) {
+  const canvas = $('month-chart');
+  if (!canvas || typeof Chart === 'undefined') return;
+  const ctx = canvas.getContext('2d');
+  const months = [];
+  const now = new Date();
+  for (let i = 5; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    months.push({
+      key: `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`,
+      label: `${d.getMonth()+1}月`,
+      pl: 0
+    });
+  }
+  list.forEach(r => {
+    const d = new Date(r.date);
+    const k = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+    const m = months.find(m => m.key === k);
+    if (m) m.pl += (r.pl || 0);
+  });
+
+  const data = {
+    labels: months.map(m => m.label),
+    datasets: [{
+      label: '月別収支',
+      data: months.map(m => m.pl),
+      backgroundColor: months.map(m => m.pl >= 0 ? 'rgba(102,255,153,0.6)' : 'rgba(255,102,102,0.6)'),
+      borderColor: months.map(m => m.pl >= 0 ? '#66ff99' : '#ff6666'),
+      borderWidth: 1, borderRadius: 4
+    }]
+  };
+  const opts = {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { labels: { color: '#ccc', font: { size: 11 } } },
+      tooltip: { callbacks: { label: (c) => (c.parsed.y >= 0 ? '+' : '') + fmtYen(c.parsed.y) } }
+    },
+    scales: {
+      x: { ticks: { color: '#888' }, grid: { color: '#222' } },
+      y: { ticks: { color: '#888', callback: (v) => (v>=0?'+':'') + '¥' + v.toLocaleString() }, grid: { color: '#222' } }
+    }
+  };
+
+  if (monthChart) monthChart.destroy();
+  monthChart = new Chart(ctx, { type: 'bar', data, options: opts });
+}
+
+// ---------- データ管理 ----------
+$('export-btn').addEventListener('click', () => {
+  const list = loadHistory();
+  const blob = new Blob([JSON.stringify(list, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `zero-oripa-session-${new Date().toISOString().slice(0,10)}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  showToast('エクスポートしました');
+});
+
+$('import-btn').addEventListener('click', () => $('import-file').click());
+$('import-file').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (!Array.isArray(data)) throw new Error('不正な形式');
+      const merge = confirm(`${data.length}件をインポートします。OK=既存とマージ / キャンセル=上書き`);
+      if (merge) {
+        const merged = loadHistory().concat(data);
+        const seen = new Set();
+        const dedup = merged.filter(x => { if (seen.has(x.id)) return false; seen.add(x.id); return true; });
+        saveHistoryList(dedup);
+      } else {
+        saveHistoryList(data);
+      }
+      renderHistory();
+      showToast('インポート完了');
+    } catch (err) {
+      showToast('インポート失敗: ' + err.message);
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+});
+
+$('clear-btn').addEventListener('click', () => {
+  if (confirm('すべての履歴を削除します。よろしいですか?')) {
+    localStorage.removeItem(STORAGE_KEY);
+    renderHistory();
+    showToast('全履歴を削除しました');
+  }
+});
+
+// ---------- 初期化 ----------
+function init() {
+  try {
+    renderItem({});
+    renderHistory();
+  } catch (e) {
+    itemListEl.innerHTML = '<div style="color:#ff6666;padding:10px;font-size:12px;">初期化エラー: ' + escapeHtml(e.message) + '</div>';
+    console.error('init error:', e);
+  }
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
+</script>
+
+</body>
+</html>
